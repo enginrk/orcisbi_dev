@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "DataPipeline",
-    "displayName": "A_009_PL_Master"
+    "displayName": "A009_PL_Master"
   },
   "config": {
     "version": "2.0",
