@@ -54,7 +54,10 @@
               "type": "string"
             },
             "RUN_ID": {
-              "value": "",
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
               "type": "string"
             },
             "TABLES": {
@@ -62,7 +65,10 @@
               "type": "string"
             },
             "FULL_REFRESH": {
-              "value": false,
+              "value": {
+                "value": "@pipeline().parameters.full_refresh",
+                "type": "Expression"
+              },
               "type": "bool"
             },
             "DRY_RUN": {
@@ -134,7 +140,121 @@
             ]
           }
         ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "5d68fa9e-35a1-9bb0-4082-d500737d8878",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "SILVER_PREFIX": {
+              "value": "A200_LH_silver.silver",
+              "type": "string"
+            },
+            "GOLD_SCHEMA": {
+              "value": "gold",
+              "type": "string"
+            },
+            "RUN_ID": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "REF_YEAR": {
+              "value": "2026",
+              "type": "int"
+            },
+            "DRY_RUN": {
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.00:30:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "NB_Gold_Core",
+        "dependsOn": [
+          {
+            "activity": "NB_Silver_DQ",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "TridentNotebook",
+        "typeProperties": {
+          "notebookId": "a1b66b77-2732-a588-456c-f24b649aaa8a",
+          "workspaceId": "00000000-0000-0000-0000-000000000000",
+          "parameters": {
+            "GOLD_SCHEMA": {
+              "value": "gold",
+              "type": "string"
+            },
+            "RUN_ID": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            },
+            "FINANCING_WEIGHT": {
+              "value": "0.5",
+              "type": "float"
+            },
+            "NAT_AFFLUENT_MIN": {
+              "value": "25000",
+              "type": "float"
+            },
+            "NAT_PRIVATE_MIN": {
+              "value": "300000",
+              "type": "float"
+            },
+            "REVIEW_MONTH": {
+              "value": "12",
+              "type": "int"
+            },
+            "MAX_ITER": {
+              "value": "8",
+              "type": "int"
+            },
+            "DRY_RUN": {
+              "value": false,
+              "type": "bool"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.00:45:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "NB_Gold_Segment",
+        "dependsOn": [
+          {
+            "activity": "NB_Gold_Core",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
       }
-    ]
+    ],
+    "parameters": {
+      "full_refresh": {
+        "type": "bool",
+        "defaultValue": false
+      }
+    }
   }
 }

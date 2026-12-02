@@ -5,6 +5,21 @@
 # META {
 # META   "kernel_info": {
 # META     "name": "synapse_pyspark"
+# META   },
+# META   "dependencies": {
+# META     "lakehouse": {
+# META       "default_lakehouse": "caf5b91a-6bd7-4e51-a646-b33473aa0ace",
+# META       "default_lakehouse_name": "A300_LH_Gold",
+# META       "default_lakehouse_workspace_id": "cf28debb-4c91-4092-82c5-6ca5e8ed2988",
+# META       "known_lakehouses": [
+# META         {
+# META           "id": "caf5b91a-6bd7-4e51-a646-b33473aa0ace"
+# META         },
+# META         {
+# META           "id": "5ad0bad8-d365-47c3-b51a-d26a58afaee8"
+# META         }
+# META       ]
+# META     }
 # META   }
 # META }
 
@@ -57,6 +72,8 @@ RUN_ID = RUN_ID or str(uuid.uuid4())
 spark.conf.set("spark.sql.shuffle.partitions", "64")
 TECH_COLS = ["updated_at", "_row_hash", "_silver_loaded_at", "_run_id"]
 RESULTS = []          # her tablo için bir sonuç satırı
+if not DRY_RUN:
+    spark.sql("CREATE SCHEMA IF NOT EXISTS %s" % GOLD_SCHEMA)   # şema yoksa oluşturur
 
 
 def silver(name):
@@ -128,6 +145,7 @@ for t in COPY:
 # dim_customer: gerçek/tüzel bilgisi tek geniş tabloda (rapor ve filtre için kolaylık)
 c = silver("dim_customer")
 l = silver("dim_customer_legal").drop("nace_name_en")   # nace_name_en dim_industry'de zaten var
+l = l.drop(*[x for x in l.columns if x in c.columns and x != "customer_id"])   # iki tabloda ortak sütunlar (örn. created_at) yalnızca müşteri tablosundan gelir
 g = silver("dim_group").select("group_code", "group_name_en")
 dc = (c.join(l, "customer_id", "left")
         .join(g, "group_code", "left")
@@ -242,6 +260,26 @@ try:
     mssparkutils.notebook.exit(json.dumps(summary))
 except Exception:
     pass
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+for t in ["dim_segment", "dim_segment_threshold", "dim_segment_exception",
+          "bridge_ownership", "dim_customer_portfolio"]:
+    d = spark.table("gold." + t)
+    print("=== %s | %d satır" % (t, d.count()))
+    d.printSchema()
+    d.limit(8).show(8, False)
+
+spark.table("gold.dim_customer").groupBy("customer_type").count().show()
+spark.table("gold.dim_branch").filter("branch_code = 993").show(1, False)
+spark.table("gold.fact_fin_balances").groupBy("snapshot_date").count().orderBy("snapshot_date").show()
 
 # METADATA ********************
 

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
   "metadata": {
     "type": "Notebook",
-    "displayName": "C100_NB_Gold_Core",
+    "displayName": "C200_NB_Gold_Segment",
     "description": "New notebook"
   },
   "config": {
     "version": "2.0",
-    "logicalId": "57166862-1e09-9c0b-4cc8-6fd425c666f1"
+    "logicalId": "a1b66b77-2732-a588-456c-f24b649aaa8a"
   }
 }
